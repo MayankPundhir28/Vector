@@ -3,8 +3,13 @@ import jwt from "jsonwebtoken";
 import prisma from "../config/prisma.js";
 const SALT_ROUNDS = 10;
 
+async function findByEmail(email) {
+  const rows = await prisma.$queryRaw`SELECT id FROM "User" WHERE lower(email) = ${email} ORDER BY "createdAt" LIMIT 1`;
+  return rows[0] ? prisma.user.findUnique({ where: { id: rows[0].id } }) : null;
+}
+
 export async function registerUser({ name, email, password }) {
-  const existingUser = await prisma.user.findUnique({ where: { email } });
+  const existingUser = await findByEmail(email);
   if (existingUser) {
     const error = new Error("Email already in use");
     error.statusCode = 409;
@@ -22,7 +27,7 @@ export async function registerUser({ name, email, password }) {
 }
 
 export async function loginUser({ email, password }) {
-  const user = await prisma.user.findUnique({ where: { email } });
+  const user = await findByEmail(email);
   if (!user) {
     const error = new Error("Invalid email or password");
     error.statusCode = 401;

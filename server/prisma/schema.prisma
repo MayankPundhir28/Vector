@@ -1,6 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -24,6 +21,8 @@ model Plan {
   id        String   @id @default(uuid())
   title     String
   examDate  DateTime
+  goal         String?
+  dailyMinutes Int      @default(120)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -31,6 +30,8 @@ model Plan {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   subjects Subject[]
+
+  @@index([userId])
 }
 
 model Subject {
@@ -43,12 +44,14 @@ model Subject {
   plan   Plan   @relation(fields: [planId], references: [id], onDelete: Cascade)
 
   topics Topic[]
+
+  @@index([planId])
 }
 
 model Topic {
   id             String   @id @default(uuid())
   title          String
-  weaknessRating Int      @default(3) // 1 = weakest, 5 = strongest
+  weaknessRating Int      @default(3)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -56,6 +59,8 @@ model Topic {
   subject   Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
 
   studySessions StudySession[]
+
+  @@index([subjectId])
 }
 
 model StudySession {
@@ -69,4 +74,6 @@ model StudySession {
 
   topicId String
   topic   Topic  @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@index([topicId, scheduledAt])
 }
