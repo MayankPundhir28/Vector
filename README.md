@@ -108,9 +108,3 @@ npm test
 ## Why I Built This
 
 I wanted a portfolio project that went beyond basic CRUD: something with real logic (an adaptive scheduling algorithm) and a real product shape (input → personalized output → feedback → adjusted output). Vector lets me practise full-stack architecture decisions end-to-end: schema design, REST API structure, auth integration, and building a system that responds to changing data over time rather than just displaying static records.
-
----
-
-## License
-
-MIT
