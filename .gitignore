@@ -13,3 +13,8 @@ server/prisma/migrations/dev.db
 Thumbs.db
 
 *.log
+.cph/
+*.cpp
+
+.cph/
+*.cpp
