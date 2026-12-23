@@ -1,79 +1,60 @@
 # Vector 🧭
 
-**Vector** is an adaptive study planner that builds a personalized exam-prep schedule for students — and keeps adjusting it as they actually study, not just once at the start.
+**Vector** is an adaptive study planner for exam prep. It builds a schedule from your exam date, daily study time and weak topics, and replans it when you fall behind.
 
-Instead of a static timetable, Vector reacts to real progress: if you fall behind on a topic or rate your confidence low, it re-prioritizes your upcoming schedule automatically.
-
-> 🚧 **Status:** Backend (auth, planning, scheduling, replanning, progress) is built. Frontend is next.
+> **Status:** The backend API is built. The frontend is not built yet.
 
 ---
 
 ## The Problem
 
-Most study planning apps generate a timetable once and never touch it again — real prep never actually follows the plan exactly. Vector treats the schedule as a living thing: exam date, goals, weak subjects, and daily available time feed into an initial plan, and ongoing self-reported progress feeds back into recalculating what's next.
+Most study planners generate a timetable once and never touch it again, but real prep rarely goes to plan. Vector redistributes unfinished work over the days you have left.
 
-## Core Features
+## Features (backend)
 
-- **Personalized daily schedule** — generated from exam date, subject goals, weak areas, and daily available study time
-- **Topic priority list** — weighted by weakness/confidence rating and time remaining before the exam
-- **Adaptive revision timetable** — spaced-repetition style reminders for topics already covered
-- **Weekly progress reports** — planned vs. actual study time, topics cleared, confidence trends
-- **Plan recalculation** — schedule adjusts automatically as topics are marked done, skipped, or rated
+- **Daily schedule** from exam date, daily study time and topic ratings
+- **Weighted priorities**, so weaker topics get more time
+- **Replan on demand**, keeping completed work
+- **Progress** overall, per subject and for the last 7 days
+- **JWT authentication**, with each user limited to their own data
 
-## Planned Features
+## Roadmap
 
-- ⏱️ Pomodoro timer integrated into study sessions
-- 🔥 Study streaks and consistency rewards
-- 👥 Group study mode
-- 🎯 Confidence-based topic tracking
-- 📺 YouTube / resource recommendations for weak topics
-- 📊 Exam readiness prediction score
+- React frontend
+- Spaced-repetition revision
+- Confidence trends
+- Study streaks and Pomodoro timer
+- Resource recommendations and exam readiness score
 
 ---
 
 ## Tech Stack
 
-**Frontend**
-- React (Vite)
-- Tailwind CSS
-
-**Backend**
-- Express.js (ES Modules)
-- REST API architecture (routes → controllers → services)
-
-**Database**
-- PostgreSQL (hosted on Neon)
-- Prisma ORM
-
-**Auth**
-- Custom JWT (bcrypt + jsonwebtoken)
-
-**Deployment**
-- Frontend: Vercel
-- Backend: Render
+| Layer | Tools |
+|---|---|
+| Backend | Node.js, Express (ES modules) |
+| Database | PostgreSQL on Neon, Prisma |
+| Auth | Custom JWT (bcrypt, jsonwebtoken) |
+| Frontend (planned) | React, Vite, Tailwind CSS |
 
 ---
 
 ## Project Structure
 
 ```
-vector/
-├── client/              # React (Vite) frontend
-│   └── src/
-│       ├── components/
-│       ├── pages/
-│       ├── hooks/
-│       ├── services/    # API call wrappers
-│       └── utils/
-│
-├── server/               # Express backend
-│   └── src/
-│       ├── routes/       # Route definitions per resource
-│       ├── controllers/  # Request/response handling
-│       ├── services/     # Scheduling algorithm, revision logic, readiness scoring
-│       ├── middleware/    # Auth, error handling
-│       └── prisma/        # Database schema + migrations
+client/               React + Vite starter, UI not built yet
+server/
+  prisma/             Schema and migrations
+  src/
+    routes/           Endpoints
+    controllers/      Request and response handling
+    services/         Business logic and database access
+    middleware/       Auth and error handling
+    utils/            Scheduler, dates, validation
+  test/               Scheduler tests
 ```
+
+---
 
 ## Data Model
 
@@ -126,7 +107,7 @@ npm test
 
 ## Why I Built This
 
-I wanted a portfolio project that went beyond basic CRUD — something with genuine logic (an adaptive scheduling algorithm) and a real product shape (input → personalized output → feedback loop → adjusted output). Vector let me practice full-stack architecture decisions end-to-end: schema design, REST API structure, auth integration, and building a system that responds to changing data over time rather than just displaying static records.
+I wanted a portfolio project that went beyond basic CRUD: something with real logic (an adaptive scheduling algorithm) and a real product shape (input → personalized output → feedback → adjusted output). Vector lets me practise full-stack architecture decisions end-to-end: schema design, REST API structure, auth integration, and building a system that responds to changing data over time rather than just displaying static records.
 
 ---
 
