@@ -1,14 +1,23 @@
 import { registerUser, loginUser } from "../services/authService.js";
 import prisma from "../config/prisma.js";
+import { httpError } from "../utils/validate.js";
+
+const normaliseEmail = (value) => (typeof value === "string" ? value.trim().toLowerCase() : "");
 
 export async function register(req, res, next) {
   try {
-    const { name, email, password } = req.body;
+    const { name, password } = req.body ?? {};
+    const email = normaliseEmail(req.body?.email);
     if (!email || !password) {
       const error = new Error("Email and password are required");
       error.statusCode = 400;
       throw error;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw httpError("Enter a valid email", 400);
+    if (typeof password !== "string" || password.length < 8 || Buffer.byteLength(password) > 72) {
+      throw httpError("Password must be 8 to 72 characters", 400);
+    }
+    if (name !== undefined && typeof name !== "string") throw httpError("name must be text", 400);
 
     const { user, token } = await registerUser({ name, email, password });
     res.status(201).json({ user, token });
@@ -19,11 +28,10 @@ export async function register(req, res, next) {
 
 export async function login(req, res, next) {
   try {
-    const { email, password } = req.body;
-    if (!email || !password) {
-      const error = new Error("Email and password are required");
-      error.statusCode = 400;
-      throw error;
+    const { password } = req.body ?? {};
+    const email = normaliseEmail(req.body?.email);
+    if (!email || typeof password !== "string" || !password) {
+      throw httpError("Email and password are required", 400);
     }
 
     const { user, token } = await loginUser({ email, password });

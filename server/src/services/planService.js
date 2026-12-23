@@ -1,44 +1,38 @@
 import prisma from "../config/prisma.js";
-import { cleanTitle, parseRating } from "../utils/validate.js";
-export async function createPlan(userId, planData) {
-  const { title, examDate, subjects = [] } = planData;
+import {
+  httpError,
+  cleanTitle,
+  parseRating,
+  parseExamDate,
+  parseDailyMinutes,
+  parseGoal,
+  parseList,
+} from "../utils/validate.js";
 
-  if (!title || !title.trim()) {
-    const error = new Error("title is required");
-    error.statusCode = 400;
-    throw error;
-  }
+export async function createPlan(userId, planData = {}) {
+  const { title, examDate, goal, dailyMinutes, subjects } = planData;
 
-  const parsedExamDate = new Date(examDate);
-  if (isNaN(parsedExamDate.getTime()) || parsedExamDate <= new Date()) {
-    const error = new Error("examDate must be a valid future date");
-    error.statusCode = 400;
-    throw error;
-  }
-
-  if (!Array.isArray(subjects)) {
-    const error = new Error("subjects must be an array");
-    error.statusCode = 400;
-    throw error;
-  }
-
-  const subjectsData = subjects.map((s) => ({
-    title: cleanTitle(s.title, "subject title"),
-    topics: {
-      create: (s.topics ?? []).map((t) => ({
-        title: cleanTitle(t.title, "topic title"),
-        weaknessRating: parseRating(t.weaknessRating),
+  const data = {
+    userId,
+    title: cleanTitle(title),
+    examDate: parseExamDate(examDate),
+    subjects: {
+      create: parseList(subjects, "subjects").map((s) => ({
+        title: cleanTitle(s.title, "subject title"),
+        topics: {
+          create: parseList(s.topics, "topics").map((t) => ({
+            title: cleanTitle(t.title, "topic title"),
+            weaknessRating: parseRating(t.weaknessRating),
+          })),
+        },
       })),
     },
-  }));
+  };
+  if (goal !== undefined) data.goal = parseGoal(goal);
+  if (dailyMinutes !== undefined) data.dailyMinutes = parseDailyMinutes(dailyMinutes);
 
   return prisma.plan.create({
-    data: {
-      userId,
-      title: title.trim(),
-      examDate: parsedExamDate,
-      subjects: { create: subjectsData },
-    },
+    data,
     include: { subjects: { include: { topics: true } } },
   });
 }
@@ -50,12 +44,6 @@ export async function getPlansByUser(userId) {
   });
 
   return plans;
-}
-
-function httpError(message, statusCode) {
-  const error = new Error(message);
-  error.statusCode = statusCode;
-  return error;
 }
 
 async function findOwnedPlan(userId, planId) {
@@ -73,25 +61,14 @@ export async function getPlanById(userId, planId) {
   return plan;
 }
 
-export async function updatePlan(userId, planId, planData) {
+export async function updatePlan(userId, planId, planData = {}) {
   await findOwnedPlan(userId, planId);
 
   const data = {};
-
-  if (planData.title !== undefined) {
-    if (!planData.title || !planData.title.trim()) {
-      throw httpError("title cannot be empty", 400);
-    }
-    data.title = planData.title.trim();
-  }
-
-  if (planData.examDate !== undefined) {
-    const parsed = new Date(planData.examDate);
-    if (isNaN(parsed.getTime()) || parsed <= new Date()) {
-      throw httpError("examDate must be a valid future date", 400);
-    }
-    data.examDate = parsed;
-  }
+  if (planData.title !== undefined) data.title = cleanTitle(planData.title);
+  if (planData.examDate !== undefined) data.examDate = parseExamDate(planData.examDate);
+  if (planData.goal !== undefined) data.goal = parseGoal(planData.goal);
+  if (planData.dailyMinutes !== undefined) data.dailyMinutes = parseDailyMinutes(planData.dailyMinutes);
 
   if (Object.keys(data).length === 0) {
     throw httpError("Nothing to update", 400);

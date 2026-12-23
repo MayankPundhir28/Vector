@@ -4,7 +4,7 @@
 
 Instead of a static timetable, Vector reacts to real progress: if you fall behind on a topic or rate your confidence low, it re-prioritizes your upcoming schedule automatically.
 
-> 🚧 **Status:** Actively in development. Backend scaffolding (routes, controllers, database schema) is complete. Frontend and core scheduling logic are in progress.
+> 🚧 **Status:** Backend (auth, planning, scheduling, replanning, progress) is built. Frontend is next.
 
 ---
 
@@ -46,7 +46,7 @@ Most study planning apps generate a timetable once and never touch it again — 
 - Prisma ORM
 
 **Auth**
-- Clerk
+- Custom JWT (bcrypt + jsonwebtoken)
 
 **Deployment**
 - Frontend: Vercel
@@ -77,31 +77,49 @@ vector/
 
 ## Data Model
 
-Core entities: `User → Plan → Subject → Topic → StudySession`, with `ProgressLog` capturing actual study activity and `StudyStreak` tracking daily consistency. Each exam **Plan** is fully self-contained — subjects and topics are scoped to a single plan, so a student prepping for two different exams (e.g. JEE and Boards) can have completely independent strategies for the same subject, with zero data overlap.
+`User → Plan → Subject → Topic → StudySession`. Each exam **Plan** is self-contained, so two plans never share subjects or progress.
+
+## How scheduling works
+
+- Study days run from today up to the day before the exam, in 30-minute blocks.
+- Every topic gets at least one block if time allows, weakest first.
+- The rest is split by `6 - weaknessRating` (1 = weakest, 5 = strongest) and interleaved across days.
+- Replan keeps completed sessions, drops the rest and redistributes from today. Completed time counts towards a topic's share.
+
+## API
+
+All routes except register, login and health need `Authorization: Bearer <token>`.
+
+| Method | Path (under `/api`) | Purpose |
+|---|---|---|
+| POST | `/auth/register`, `/auth/login` | Get a token |
+| GET | `/auth/me` | Current user |
+| GET, POST | `/plans` | List, create |
+| GET, PUT, DELETE | `/plans/:id` | Read, update, delete |
+| GET, POST | `/plans/:planId/subjects` | List, add subjects |
+| PUT, DELETE | `/subjects/:id` | Edit, delete |
+| GET, POST | `/subjects/:subjectId/topics` | List, add topics |
+| GET, PUT, DELETE | `/topics/:id` | Read, edit, delete |
+| POST | `/plans/:id/schedule` | Create the first schedule |
+| POST | `/plans/:id/replan` | Redistribute unfinished work |
+| GET | `/plans/:id/sessions?from=&to=` | Sessions, dates as `YYYY-MM-DD` |
+| GET | `/plans/:id/sessions/today` | Today's sessions |
+| PATCH | `/sessions/:id` | `{ "completed": true }` |
+| GET | `/plans/:id/progress` | Overall, last 7 days, per subject |
 
 ---
 
 ## Running Locally
 
-### Prerequisites
-- Node.js (v18+)
-- A PostgreSQL database (e.g. free tier on [Neon](https://neon.tech))
-- A [Clerk](https://clerk.com) account for auth keys
+Needs Node.js 20.19+ and a PostgreSQL database.
 
-### Backend
 ```bash
 cd server
+cp .env.example .env   # then fill it in (Windows: copy .env.example .env)
 npm install
-# Add your DATABASE_URL and Clerk keys to a .env file
-npx prisma migrate dev
+npx prisma migrate deploy
 npm run dev
-```
-
-### Frontend
-```bash
-cd client
-npm install
-npm run dev
+npm test
 ```
 
 ---
