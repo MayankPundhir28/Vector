@@ -10,7 +10,6 @@ import errorHandler from "./middleware/errorHandler.js";
 
 const app = express();
 
-// Set CLIENT_ORIGIN to the frontend URL in production. Comma-separate several.
 app.use(cors({ origin: process.env.CLIENT_ORIGIN?.split(",") ?? "*" }));
 app.use(express.json());
 

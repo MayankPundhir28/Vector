@@ -20,14 +20,9 @@ async function findOwnedPlan(userId, planId, client = prisma) {
 
 const topicsOf = (plan) => plan.subjects.flatMap((s) => s.topics);
 
-/**
- * Creates the schedule from today. With `replan`, unfinished sessions (missed and
- * upcoming) are dropped and redistributed. Completed sessions are always kept.
- */
 export async function generateSchedule(userId, planId, { replan = false } = {}) {
   return prisma.$transaction(async (tx) => {
     await findOwnedPlan(userId, planId, tx);
-    // Lock the plan so two requests at once can't create duplicate sessions.
     await tx.$queryRaw`SELECT id FROM "Plan" WHERE id = ${planId} FOR UPDATE`;
     const plan = await findOwnedPlan(userId, planId, tx);
 
@@ -67,7 +62,6 @@ export async function generateSchedule(userId, planId, { replan = false } = {}) 
     const scheduled = new Set(sessions.map((s) => s.topicId));
     return {
       sessionsCreated: sessions.length,
-      // Topics with no time left for them (only possible if they've never been studied).
       unscheduledTopics: topics
         .filter((t) => !scheduled.has(t.id) && !t.studySessions.some((s) => s.completed))
         .map((t) => ({ id: t.id, title: t.title })),
@@ -151,7 +145,6 @@ export async function getProgress(userId, planId) {
   return {
     daysLeft: studyDays(day, plan.examDate).length,
     overall: summarise(all, day),
-    // The last 7 days, including today.
     week: summarise(all.filter((s) => s.scheduledAt >= weekStart && s.scheduledAt <= day), day),
     subjects: plan.subjects.map((subject) => ({
       id: subject.id,

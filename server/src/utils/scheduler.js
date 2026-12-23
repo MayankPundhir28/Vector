@@ -1,17 +1,6 @@
 export const BLOCK_MINUTES = 30;
 const MAX_DAYS = 730;
 
-/**
- * Splits the available 30-minute blocks between topics by weight
- * (6 - weaknessRating) and spreads them across the days.
- *
- * topics:        [{ id, weaknessRating, doneMinutes? }]
- * days:          [Date]
- * dailyMinutes:  study time per day
- * usedToday:     minutes already completed on days[0]
- *
- * Returns [{ topicId, scheduledAt, duration }].
- */
 export function buildSchedule({ topics, days, dailyMinutes, usedToday = 0 }) {
   const studyDays = days.slice(0, MAX_DAYS);
   const capacity = studyDays.map((_, i) => {
@@ -23,7 +12,6 @@ export function buildSchedule({ topics, days, dailyMinutes, usedToday = 0 }) {
 
   const blocks = allocate(topics, totalBlocks);
 
-  // Smooth weighted round robin, so topics are interleaved instead of bunched.
   const queue = topics.map((t) => ({ id: t.id, total: blocks.get(t.id), left: blocks.get(t.id), credit: 0 }));
   const sessions = [];
 
@@ -47,7 +35,6 @@ export function buildSchedule({ topics, days, dailyMinutes, usedToday = 0 }) {
   return sessions;
 }
 
-// How many blocks each topic gets. Time already completed counts towards a topic's share.
 function allocate(topics, totalBlocks) {
   const items = topics.map((t) => ({
     id: t.id,
@@ -55,12 +42,10 @@ function allocate(topics, totalBlocks) {
     done: (t.doneMinutes ?? 0) / BLOCK_MINUTES,
     blocks: 0,
   }));
-  // Weakest first, so they win ties and get covered when time is very short.
   items.sort((a, b) => b.weight - a.weight);
 
   let remaining = totalBlocks;
 
-  // Every untouched topic gets at least one block.
   for (const item of items) {
     if (remaining === 0) break;
     if (item.done === 0) {
@@ -69,7 +54,6 @@ function allocate(topics, totalBlocks) {
     }
   }
 
-  // Each further block goes to the topic furthest behind its weighted share.
   while (remaining > 0) {
     const next = items.reduce((best, item) =>
       (item.done + item.blocks + 1) / item.weight < (best.done + best.blocks + 1) / best.weight ? item : best,

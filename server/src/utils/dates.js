@@ -1,4 +1,3 @@
-// Study days are calendar dates, stored as midnight UTC of that date.
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function today(now = new Date()) {
@@ -16,7 +15,6 @@ export function addDays(date, days) {
   return new Date(date.getTime() + days * DAY_MS);
 }
 
-// Every study day from `start` up to the day before the exam.
 export function studyDays(start, examDate) {
   const days = [];
   const exam = examDate.toISOString().slice(0, 10);

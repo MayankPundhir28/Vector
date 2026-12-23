@@ -11,7 +11,6 @@ export function cleanTitle(value, field = "title") {
   return value.trim();
 }
 
-// 1 = weakest, 5 = strongest. Defaults to 3 when not given.
 export function parseRating(value) {
   if (value === undefined) return 3;
   if (!Number.isInteger(value) || value < 1 || value > 5) {

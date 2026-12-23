@@ -3,8 +3,6 @@ import jwt from "jsonwebtoken";
 import prisma from "../config/prisma.js";
 const SALT_ROUNDS = 10;
 
-// Case-insensitive, so accounts saved with capital letters still work.
-// Not `mode: "insensitive"`, which would treat _ and % in an address as wildcards.
 async function findByEmail(email) {
   const rows = await prisma.$queryRaw`SELECT id FROM "User" WHERE lower(email) = ${email} ORDER BY "createdAt" LIMIT 1`;
   return rows[0] ? prisma.user.findUnique({ where: { id: rows[0].id } }) : null;
