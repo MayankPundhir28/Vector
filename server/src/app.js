@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import subjectRoutes from "./routes/subjectRoutes.js";
 
 import topicRoutes from "./routes/topicRoutes.js";
 import progressRoutes from "./routes/progressRoutes.js";
@@ -24,6 +25,7 @@ app.use("/api/topics", topicRoutes);
 app.use("/api/progress", progressRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/subjects", subjectRoutes);
 app.use(errorHandler);
 
 export default app;

@@ -1,4 +1,5 @@
-import express from "express";
+import { Router } from "express";
+import authMiddleware from "../middleware/authMiddleware.js";
 import {
   getAllPlans,
   createPlan,
@@ -7,12 +8,20 @@ import {
   deletePlan,
 } from "../controllers/planController.js";
 
-const router = express.Router();
+import {
+  getSubjects,
+  createSubject,
+} from "../controllers/subjectController.js";
+
+const router = Router();
+router.use(authMiddleware);
 
 router.get("/", getAllPlans);
 router.post("/", createPlan);
 router.get("/:id", getPlanById);
 router.put("/:id", updatePlan);
 router.delete("/:id", deletePlan);
+router.get("/:planId/subjects", getSubjects);
+router.post("/:planId/subjects", createSubject);
 
 export default router;

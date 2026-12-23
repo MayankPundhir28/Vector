@@ -1,18 +1,16 @@
-import express from "express";
+import { Router } from "express";
+import authMiddleware from "../middleware/authMiddleware.js";
 import {
-  getAllTopics,
   getTopicById,
   updateTopic,
-  createTopic,
   deleteTopic,
 } from "../controllers/topicController.js";
 
-const router = express.Router();
+const router = Router();
+router.use(authMiddleware);
 
-router.get("/", getAllTopics);
 router.get("/:id", getTopicById);
 router.put("/:id", updateTopic);
-router.post("/", createTopic);
 router.delete("/:id", deleteTopic);
 
 export default router;
